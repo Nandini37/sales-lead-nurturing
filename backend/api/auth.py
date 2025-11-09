@@ -100,28 +100,34 @@ def login(request, credentials: LoginRequest):
         }, 500
 
 
+class RegisterRequest(BaseModel):
+    username: str
+    email: EmailStr
+    password: str
+
+
 @router.post("/register", response=Dict)
-def register(request, username: str, email: EmailStr, password: str):
+def register(request, data: RegisterRequest):
     """
     Register a new user (for demo purposes)
     """
     try:
-        if User.objects.filter(username=username).exists():
+        if User.objects.filter(username=data.username).exists():
             return {
                 "status": "error",
                 "message": "Username already exists"
             }, 400
         
-        if User.objects.filter(email=email).exists():
+        if User.objects.filter(email=data.email).exists():
             return {
                 "status": "error",
                 "message": "Email already exists"
             }, 400
         
         user = User.objects.create_user(
-            username=username,
-            email=email,
-            password=password
+            username=data.username,
+            email=data.email,
+            password=data.password
         )
         
         return {
