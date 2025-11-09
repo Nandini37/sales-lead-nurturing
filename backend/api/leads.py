@@ -66,55 +66,52 @@ def shortlist_leads(request, filters: LeadFilterRequest):
         )
     
     try:
-        # Build query using T2SQL
-        query_parts = []
+        # Use Django ORM for filtering (works with both SQLite and PostgreSQL)
+        queryset = Lead.objects.all()
         
         if filters.project_enquired:
-            query_parts.append(f"project_enquired = '{filters.project_enquired}'")
+            queryset = queryset.filter(project_enquired=filters.project_enquired)
         
         if filters.budget_min or filters.budget_max:
             if filters.budget_min and filters.budget_max:
-                query_parts.append(f"budget BETWEEN {filters.budget_min} AND {filters.budget_max}")
+                queryset = queryset.filter(budget__gte=filters.budget_min, budget__lte=filters.budget_max)
             elif filters.budget_min:
-                query_parts.append(f"budget >= {filters.budget_min}")
+                queryset = queryset.filter(budget__gte=filters.budget_min)
             elif filters.budget_max:
-                query_parts.append(f"budget <= {filters.budget_max}")
+                queryset = queryset.filter(budget__lte=filters.budget_max)
         
         if filters.unit_type and len(filters.unit_type) > 0:
-            unit_types_str = "', '".join(filters.unit_type)
-            query_parts.append(f"unit_type IN ('{unit_types_str}')")
+            queryset = queryset.filter(unit_type__in=filters.unit_type)
         
         if filters.lead_status:
-            query_parts.append(f"lead_status = '{filters.lead_status}'")
+            queryset = queryset.filter(lead_status=filters.lead_status)
         
         if filters.last_conversation_date_from or filters.last_conversation_date_to:
             if filters.last_conversation_date_from and filters.last_conversation_date_to:
-                query_parts.append(
-                    f"last_conversation_date BETWEEN '{filters.last_conversation_date_from}' AND '{filters.last_conversation_date_to}'"
+                queryset = queryset.filter(
+                    last_conversation_date__gte=filters.last_conversation_date_from,
+                    last_conversation_date__lte=filters.last_conversation_date_to
                 )
             elif filters.last_conversation_date_from:
-                query_parts.append(f"last_conversation_date >= '{filters.last_conversation_date_from}'")
+                queryset = queryset.filter(last_conversation_date__gte=filters.last_conversation_date_from)
             elif filters.last_conversation_date_to:
-                query_parts.append(f"last_conversation_date <= '{filters.last_conversation_date_to}'")
+                queryset = queryset.filter(last_conversation_date__lte=filters.last_conversation_date_to)
         
-        where_clause = " AND ".join(query_parts)
-        query = f"SELECT * FROM leads WHERE {where_clause};"
-        
-        # Execute query
-        result = T2SQLTool.execute_query(query, sql=query)
-        
-        if not result.get('success'):
-            from django.http import JsonResponse
-            return JsonResponse(
-                {
-                    "status": "error",
-                    "message": result.get('error', 'Query execution failed'),
-                    "data": None
-                },
-                status=500
-            )
-        
-        leads_data = result.get('results', [])
+        # Convert to list of dicts
+        leads_data = []
+        for lead in queryset:
+            leads_data.append({
+                'id': lead.id,
+                'name': lead.name,
+                'email': lead.email,
+                'phone': lead.phone,
+                'project_enquired': lead.project_enquired,
+                'budget': float(lead.budget) if lead.budget else None,
+                'unit_type': lead.unit_type,
+                'lead_status': lead.lead_status,
+                'last_conversation_date': lead.last_conversation_date.isoformat() if lead.last_conversation_date else None,
+                'last_conversation_summary': lead.last_conversation_summary
+            })
         
         return {
             "status": "success",

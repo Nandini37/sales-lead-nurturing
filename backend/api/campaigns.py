@@ -47,6 +47,10 @@ class CampaignMetricsResponse(BaseModel):
     unique_leads_goal_achieved: int
 
 
+class AddLeadsRequest(BaseModel):
+    lead_ids: List[int]
+
+
 @router.post("/", response=Dict)
 def create_campaign(request, campaign_data: CampaignCreateRequest):
     """Create a new campaign"""
@@ -186,13 +190,13 @@ def get_campaign_metrics(request, campaign_id: int):
 
 
 @router.post("/{campaign_id}/add-leads", response=Dict)
-def add_leads_to_campaign(request, campaign_id: int, lead_ids: List[int]):
+def add_leads_to_campaign(request, campaign_id: int, body: AddLeadsRequest):
     """Add leads to a campaign"""
     try:
         campaign = Campaign.objects.get(id=campaign_id)
         added_count = 0
         
-        for lead_id in lead_ids:
+        for lead_id in body.lead_ids:
             try:
                 lead = Lead.objects.get(id=lead_id)
                 campaign_lead, created = CampaignLead.objects.get_or_create(
