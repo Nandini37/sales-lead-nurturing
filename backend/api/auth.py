@@ -72,10 +72,11 @@ def login(request, credentials: LoginRequest):
         )
         
         if user is None:
-            return {
-                "status": "error",
-                "message": "Invalid credentials"
-            }, 401
+            from django.http import JsonResponse
+            return JsonResponse(
+                {"status": "error", "message": "Invalid credentials"},
+                status=401
+            )
         
         # Create token
         access_token_expires = timedelta(
@@ -112,17 +113,19 @@ def register(request, data: RegisterRequest):
     Register a new user (for demo purposes)
     """
     try:
+        from django.http import JsonResponse
+        
         if User.objects.filter(username=data.username).exists():
-            return {
-                "status": "error",
-                "message": "Username already exists"
-            }, 400
+            return JsonResponse(
+                {"status": "error", "message": "Username already exists"},
+                status=400
+            )
         
         if User.objects.filter(email=data.email).exists():
-            return {
-                "status": "error",
-                "message": "Email already exists"
-            }, 400
+            return JsonResponse(
+                {"status": "error", "message": "Email already exists"},
+                status=400
+            )
         
         user = User.objects.create_user(
             username=data.username,
