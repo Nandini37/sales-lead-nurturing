@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: lead-nurturing-agent
+    name: lead-nurturing-agent-api
     env: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
@@ -38,7 +38,25 @@ services:
       - key: DEBUG
         value: "False"
       - key: ALLOWED_HOSTS
-        value: lead-nurturing-agent.onrender.com
+        value: lead-nurturing-agent-api.onrender.com
+      - key: FRONTEND_URL
+        fromService:
+          name: lead-nurturing-agent-frontend
+          type: web
+          property: host
+
+  - type: web
+    name: lead-nurturing-agent-frontend
+    env: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          name: lead-nurturing-agent-api
+          type: web
+          property: host
+          format: https://{host}/api
 
 databases:
   - name: lead-nurturing-db
