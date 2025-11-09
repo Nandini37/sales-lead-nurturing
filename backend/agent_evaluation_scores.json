@@ -1,0 +1,38 @@
+{
+  "t2sql_results": [
+    {
+      "error": "The api_key client option must be set either by passing api_key to the client or by setting the OPENAI_API_KEY environment variable"
+    }
+  ],
+  "rag_results": [
+    {
+      "error": "The api_key client option must be set either by passing api_key to the client or by setting the OPENAI_API_KEY environment variable"
+    }
+  ],
+  "router_results": [
+    {
+      "test_case": "How many leads are in the database?",
+      "expected_route": "t2sql",
+      "actual_route": "t2sql",
+      "correct": true,
+      "has_result": true
+    },
+    {
+      "test_case": "What are the facilities and amenities?",
+      "expected_route": "rag",
+      "actual_route": "rag",
+      "correct": true,
+      "has_result": true
+    },
+    {
+      "test_case": "Show me leads with budget between 300k and 500k",
+      "expected_route": "t2sql",
+      "actual_route": "t2sql",
+      "correct": true,
+      "has_result": true
+    }
+  ],
+  "summary": {
+    "router_accuracy": 1.0
+  }
+}
