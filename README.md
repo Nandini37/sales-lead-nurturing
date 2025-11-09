@@ -127,38 +127,183 @@ lead-nurturing-agent/
 
 ## Setup Instructions
 
-1. **Install Dependencies**
+### Local Development Setup
+
+1. **Clone and Navigate**
 ```bash
-cd backend
+cd lead-nurturing-agent/backend
+```
+
+2. **Create Virtual Environment**
+```bash
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
+
+3. **Install Dependencies**
+```bash
 pip install -r requirements.txt
 ```
 
-2. **Configure Environment**
+4. **Configure Environment**
 ```bash
-cp .env.example .env
-# Edit .env with your settings
+cp ../.env.example ../.env
+# Edit .env with your settings:
+# - ANTHROPIC_API_KEY (required)
+# - Database credentials (PostgreSQL)
+# - JWT_SECRET_KEY
 ```
 
-3. **Setup Database**
+5. **Setup PostgreSQL Database**
 ```bash
+# Create database
+createdb lead_nurturing_db
+
+# Run migrations
 python manage.py migrate
 ```
 
-4. **Initialize ChromaDB and Vanna**
+6. **Create Superuser**
+```bash
+python manage.py createsuperuser
+```
+
+7. **Initialize ChromaDB and Vanna**
+```bash
+python manage.py shell
+```
 ```python
 from core.vanna_setup import VannaSetup
 VannaSetup.setup_training_data()
 ```
 
-5. **Run Server**
+8. **Import CRM Leads (Optional)**
+```python
+from utils.excel_importer import ExcelImporter
+ExcelImporter.import_leads('path/to/Mock CRM leads for nurturing.xlsx')
+```
+
+9. **Run Server**
 ```bash
 python manage.py runserver
 ```
 
+10. **Access API Documentation**
+- Swagger UI: http://localhost:8000/api/docs
+- Admin Panel: http://localhost:8000/admin
+
 ## Docker Setup
 
+### Using Docker Compose
+
 ```bash
+# Start all services (PostgreSQL + Backend)
 docker-compose up --build
+
+# Run migrations
+docker-compose exec backend python manage.py migrate
+
+# Create superuser
+docker-compose exec backend python manage.py createsuperuser
+
+# Initialize Vanna (in Django shell)
+docker-compose exec backend python manage.py shell
+>>> from core.vanna_setup import VannaSetup
+>>> VannaSetup.setup_training_data()
+```
+
+### Access Services
+- API: http://localhost:8000/api/docs
+- Admin: http://localhost:8000/admin
+- PostgreSQL: localhost:5432
+
+## API Usage Examples
+
+### 1. Authentication
+
+```bash
+# Register a new user
+curl -X POST "http://localhost:8000/api/auth/register" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "salesuser",
+    "email": "sales@example.com",
+    "password": "securepass123"
+  }'
+
+# Login and get JWT token
+curl -X POST "http://localhost:8000/api/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "salesuser",
+    "password": "securepass123"
+  }'
+# Response: {"access_token": "...", "token_type": "bearer", "expires_in": 1800}
+```
+
+### 2. Upload Brochure Document
+
+```bash
+curl -X POST "http://localhost:8000/api/documents/upload?project_name=Altura" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -F "file=@/path/to/brochure.pdf"
+```
+
+### 3. Shortlist Leads
+
+```bash
+curl -X POST "http://localhost:8000/api/leads/shortlist" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "project_enquired": "Altura",
+    "unit_type": ["2 bed", "3 bed"],
+    "budget_min": 300000,
+    "budget_max": 800000,
+    "lead_status": "Not Connected"
+  }'
+```
+
+### 4. Create Campaign
+
+```bash
+curl -X POST "http://localhost:8000/api/campaigns/" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Altura Spring Campaign",
+    "campaign_project": "Altura",
+    "message_channel": "Email",
+    "sales_offer_details": "Special 10% discount for early buyers",
+    "filter_criteria": {
+      "project_enquired": "Altura",
+      "unit_type": ["2 bed", "3 bed"],
+      "budget_min": 300000
+    }
+  }'
+```
+
+### 5. Execute Campaign
+
+```bash
+curl -X POST "http://localhost:8000/api/campaigns/1/execute" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### 6. Query Agent
+
+```bash
+# T2SQL query
+curl -X POST "http://localhost:8000/api/agent/query" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "How many leads have status Not Connected?"}'
+
+# Document RAG query
+curl -X POST "http://localhost:8000/api/agent/query" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "What are the facilities and amenities in Altura?"}'
 ```
 
 ## Completed Features
@@ -170,14 +315,18 @@ docker-compose up --build
 - ✅ Customer Response Handler Agent
 - ✅ Webhook endpoint for customer responses
 - ✅ Message personalization service
+- ✅ Comprehensive Pytest test suite
+- ✅ DeepEval evaluation framework
+- ✅ Render deployment configuration
+- ✅ Docker containerization
 
-## Next Steps (To Be Implemented)
+## Next Steps (Optional Enhancements)
 
 - [ ] Email sending service (currently mock)
 - [ ] React Frontend
-- [ ] Testing suite (Pytest + DeepEval)
-- [ ] Render deployment configuration
 - [ ] Conversation thread viewer API
+- [ ] Real-time campaign metrics updates
+- [ ] Advanced analytics dashboard
 
 ## Environment Variables
 
