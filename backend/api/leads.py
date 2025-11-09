@@ -55,11 +55,15 @@ def shortlist_leads(request, filters: LeadFilterRequest):
     ])
     
     if filter_count < 2:
-        return {
-            "status": "error",
-            "message": "At least 2 filter criteria must be provided",
-            "data": None
-        }, 400
+        from django.http import JsonResponse
+        return JsonResponse(
+            {
+                "status": "error",
+                "message": "At least 2 filter criteria must be provided",
+                "data": None
+            },
+            status=400
+        )
     
     try:
         # Build query using T2SQL
@@ -100,11 +104,15 @@ def shortlist_leads(request, filters: LeadFilterRequest):
         result = T2SQLTool.execute_query(query, sql=query)
         
         if not result.get('success'):
-            return {
-                "status": "error",
-                "message": result.get('error', 'Query execution failed'),
-                "data": None
-            }, 500
+            from django.http import JsonResponse
+            return JsonResponse(
+                {
+                    "status": "error",
+                    "message": result.get('error', 'Query execution failed'),
+                    "data": None
+                },
+                status=500
+            )
         
         leads_data = result.get('results', [])
         
@@ -119,11 +127,15 @@ def shortlist_leads(request, filters: LeadFilterRequest):
         
     except Exception as e:
         logger.error(f"Error in lead shortlisting: {e}")
-        return {
-            "status": "error",
-            "message": str(e),
-            "data": None
-        }, 500
+        from django.http import JsonResponse
+        return JsonResponse(
+            {
+                "status": "error",
+                "message": str(e),
+                "data": None
+            },
+            status=500
+        )
 
 
 @router.get("/", response=List[LeadResponse])

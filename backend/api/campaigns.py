@@ -74,11 +74,15 @@ def create_campaign(request, campaign_data: CampaignCreateRequest):
         
     except Exception as e:
         logger.error(f"Error creating campaign: {e}")
-        return {
-            "status": "error",
-            "message": str(e),
-            "data": None
-        }, 500
+        from django.http import JsonResponse
+        return JsonResponse(
+            {
+                "status": "error",
+                "message": str(e),
+                "data": None
+            },
+            status=500
+        )
 
 
 @router.get("/", response=List[CampaignResponse])
