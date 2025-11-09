@@ -1,0 +1,55 @@
+# Simplified render.yaml for backend-only deployment
+# Use this if you can only deploy one service at a time
+# Deploy backend first, then deploy frontend separately
+
+services:
+  - type: web
+    name: lead-nurturing-agent-api
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: app.settings
+      - key: DB_ENGINE
+        value: postgresql
+      - key: DB_HOST
+        fromDatabase:
+          name: lead-nurturing-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: lead-nurturing-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: lead-nurturing-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: lead-nurturing-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: lead-nurturing-db
+          property: password
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: lead-nurturing-agent-api.onrender.com
+      # Add FRONTEND_URL after frontend is deployed
+      # - key: FRONTEND_URL
+      #   value: https://lead-nurturing-agent-frontend.onrender.com
+
+databases:
+  - name: lead-nurturing-db
+    databaseName: lead_nurturing_db
+    user: lead_nurturing_user
+    plan: free
+
