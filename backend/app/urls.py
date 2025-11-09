@@ -17,7 +17,21 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path
+from ninja import NinjaAPI
+from api import documents, agent
+
+# Initialize Django Ninja API
+api = NinjaAPI(
+    title="Lead Nurturing Agent API",
+    description="API for Lead Nurturing Workflow AI Agent",
+    version="1.0.0"
+)
+
+# Register routers
+api.add_router("/documents", documents.router)
+api.add_router("/agent", agent.router)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/", api.urls),
 ]
