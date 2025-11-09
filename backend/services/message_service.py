@@ -2,7 +2,7 @@
 Message personalization service for hyper-personalized lead nurturing messages
 """
 from langchain_anthropic import ChatAnthropic
-from langchain.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 from django.conf import settings
 from agents.tools.rag_tool import DocumentRAGTool
 from models.lead import Lead

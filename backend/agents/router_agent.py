@@ -4,7 +4,7 @@ Router Agent: Decides whether to use T2SQL or Document RAG based on query
 from typing import Literal, TypedDict
 from langgraph.graph import StateGraph, END
 from langchain_anthropic import ChatAnthropic
-from langchain.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 from django.conf import settings
 import logging
 from agents.tools.t2sql_tool import T2SQLTool

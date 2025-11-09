@@ -6,7 +6,7 @@ from django.conf import settings
 import logging
 from typing import Dict, Any, Optional, List
 from langchain_anthropic import ChatAnthropic
-from langchain.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 
 logger = logging.getLogger(__name__)
 
