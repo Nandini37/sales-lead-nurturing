@@ -18,7 +18,8 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from ninja import NinjaAPI
-from api import documents, agent
+from api import documents, agent, auth, leads, campaigns, webhook
+from api.middleware import JWTAuth
 
 # Initialize Django Ninja API
 api = NinjaAPI(
@@ -27,9 +28,15 @@ api = NinjaAPI(
     version="1.0.0"
 )
 
-# Register routers
-api.add_router("/documents", documents.router)
-api.add_router("/agent", agent.router)
+# Public endpoints (no auth required)
+api.add_router("/auth", auth.router)
+
+# Protected endpoints (JWT auth required)
+api.add_router("/documents", documents.router, auth=JWTAuth())
+api.add_router("/agent", agent.router, auth=JWTAuth())
+api.add_router("/leads", leads.router, auth=JWTAuth())
+api.add_router("/campaigns", campaigns.router, auth=JWTAuth())
+api.add_router("/webhook", webhook.router)  # Webhook doesn't require auth (uses email verification)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
