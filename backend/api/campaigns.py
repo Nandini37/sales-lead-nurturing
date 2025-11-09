@@ -7,6 +7,7 @@ from typing import Dict, List, Optional
 from models.campaign import Campaign, CampaignLead
 from models.lead import Lead
 from services.message_service import MessageService
+from agents.lead_nurturing_agent import LeadNurturingAgent
 from django.utils import timezone
 import logging
 
@@ -220,6 +221,56 @@ def add_leads_to_campaign(request, campaign_id: int, lead_ids: List[int]):
         }, 404
     except Exception as e:
         logger.error(f"Error adding leads to campaign: {e}")
+        return {
+            "status": "error",
+            "message": str(e)
+        }, 500
+
+
+@router.post("/{campaign_id}/execute", response=Dict)
+def execute_campaign(request, campaign_id: int):
+    """Execute complete lead nurturing campaign workflow"""
+    try:
+        campaign = Campaign.objects.get(id=campaign_id)
+        
+        # Update campaign status
+        campaign.status = 'active'
+        campaign.started_at = timezone.now()
+        campaign.save()
+        
+        # Execute workflow
+        result = LeadNurturingAgent.execute_campaign(campaign_id)
+        
+        if result.get('success'):
+            campaign.status = 'completed'
+            campaign.completed_at = timezone.now()
+            campaign.save()
+            
+            return {
+                "status": "success",
+                "message": "Campaign executed successfully",
+                "data": {
+                    "leads_count": result.get('leads_count', 0),
+                    "messages_count": result.get('messages_count', 0)
+                }
+            }
+        else:
+            campaign.status = 'paused'
+            campaign.save()
+            
+            return {
+                "status": "error",
+                "message": result.get('error', 'Campaign execution failed'),
+                "data": None
+            }, 500
+        
+    except Campaign.DoesNotExist:
+        return {
+            "status": "error",
+            "message": "Campaign not found"
+        }, 404
+    except Exception as e:
+        logger.error(f"Error executing campaign: {e}")
         return {
             "status": "error",
             "message": str(e)

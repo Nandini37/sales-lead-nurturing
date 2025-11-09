@@ -84,14 +84,46 @@ lead-nurturing-agent/
 - Combines CRM data + project features + sales offers
 - LLM-powered content generation
 
+### 8. Lead Nurturing Workflow
+- LangGraph workflow for campaign execution
+- 3-step process: filter leads, generate messages, send messages
+- Automatic campaign metrics tracking
+
+### 9. Customer Response Handler
+- Intent detection from customer messages
+- Goal tracking (property visit, sales call, appointment)
+- Automatic conversation management
+- RAG-powered question answering
+
 ## API Endpoints
 
-### Document Ingestion
+### Authentication (Public)
+- `POST /api/auth/login` - Login and get JWT token
+- `POST /api/auth/register` - Register new user
+
+### Document Ingestion (Protected)
 - `POST /api/documents/upload` - Upload and process brochure
 - `DELETE /api/documents/{id}` - Delete document
 
-### Agent Query
+### Agent Query (Protected)
 - `POST /api/agent/query` - Submit query to agent (routes to T2SQL or RAG)
+
+### Leads (Protected)
+- `POST /api/leads/shortlist` - Shortlist leads based on filter criteria
+- `GET /api/leads/` - List all leads (paginated)
+- `GET /api/leads/{id}` - Get specific lead
+
+### Campaigns (Protected)
+- `POST /api/campaigns/` - Create new campaign
+- `GET /api/campaigns/` - List all campaigns
+- `GET /api/campaigns/{id}` - Get specific campaign
+- `GET /api/campaigns/{id}/metrics` - Get campaign metrics
+- `POST /api/campaigns/{id}/add-leads` - Add leads to campaign
+- `POST /api/campaigns/{id}/execute` - Execute complete campaign workflow
+- `POST /api/campaigns/{id}/send-messages` - Send messages to campaign leads
+
+### Webhook (Public)
+- `POST /api/webhook/email` - Receive customer email responses
 
 ## Setup Instructions
 
@@ -129,17 +161,23 @@ python manage.py runserver
 docker-compose up --build
 ```
 
+## Completed Features
+
+- ✅ JWT Authentication endpoints
+- ✅ Lead filtering API with T2SQL
+- ✅ Campaign CRUD endpoints
+- ✅ Lead Nurturing Workflow (LangGraph)
+- ✅ Customer Response Handler Agent
+- ✅ Webhook endpoint for customer responses
+- ✅ Message personalization service
+
 ## Next Steps (To Be Implemented)
 
-- [ ] JWT Authentication endpoints
-- [ ] Lead filtering API with T2SQL
-- [ ] Campaign CRUD endpoints
-- [ ] Lead Nurturing Workflow (LangGraph)
-- [ ] Customer Response Handler Agent
-- [ ] Email sending service
+- [ ] Email sending service (currently mock)
 - [ ] React Frontend
 - [ ] Testing suite (Pytest + DeepEval)
 - [ ] Render deployment configuration
+- [ ] Conversation thread viewer API
 
 ## Environment Variables
 
